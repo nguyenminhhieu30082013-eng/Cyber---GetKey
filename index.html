@@ -61,6 +61,8 @@ async function verifyKey(remember=true){
   if(res.ok&&data.ok){
    if(remember)localStorage.setItem(STORAGE_KEY,key);
    showVerified(data);
+   // Notify the injected CyberAuth dylib; native code performs its own server verification before unlocking the host app.
+   try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cyber){window.webkit.messageHandlers.cyber.postMessage({action:'remoteVerified',key:key});}}catch(e){}
   }else{
    clearVerifiedKey();
    msg.className='error';msg.textContent=data.message||data.error||'KEY không hợp lệ hoặc đã hết hạn.';
