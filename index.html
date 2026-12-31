@@ -77,7 +77,11 @@ async function restoreVerifiedKey(){
  btn.disabled=true;btn.textContent='Đang kiểm tra...';msg.textContent='Đang đồng bộ trạng thái KEY với Cyber - Sever...';
  try{
   const {res,data}=await checkKeyOnServer(saved);
-  if(res.ok&&data.ok){showVerified(data);}
+  if(res.ok&&data.ok){
+   showVerified(data);
+   // A restored browser key must also unlock the native injected gate.
+   try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cyber){window.webkit.messageHandlers.cyber.postMessage({action:'remoteVerified',key:saved});}}catch(e){}
+  }
   else{clearVerifiedKey();input.value='';msg.className='error';msg.textContent=(data.message||'KEY không còn hợp lệ.')+'. Vui lòng nhập KEY mới.';}
  }catch(e){msg.className='error';msg.textContent='Không kết nối được máy chủ. Hãy thử xác thực lại.';}
  finally{btn.disabled=false;btn.textContent='Xác thực key';}
