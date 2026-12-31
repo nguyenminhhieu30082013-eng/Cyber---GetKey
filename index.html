@@ -39,7 +39,12 @@ function showVerified(data){
  if(data.expires_at!==0){
   const remaining=data.expires_at-Date.now();
   if(remaining<=0){clearVerifiedKey();input.value='';msg.className='error';msg.textContent='KEY đã hết hạn. Vui lòng nhập KEY mới.';return;}
-  expiryTimer=setTimeout(()=>{clearVerifiedKey();input.value='';msg.className='error';msg.textContent='KEY đã hết hạn. Vui lòng nhập KEY mới.';},remaining);
+  const expireWhenDue=()=>{
+   const left=data.expires_at-Date.now();
+   if(left<=0){clearVerifiedKey();input.value='';msg.className='error';msg.textContent='KEY đã hết hạn. Vui lòng nhập KEY mới.';return;}
+   expiryTimer=setTimeout(expireWhenDue,Math.min(left,2147483000));
+  };
+  expireWhenDue();
  }
 }
 async function checkKeyOnServer(key){
