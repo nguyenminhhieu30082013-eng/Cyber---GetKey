@@ -66,7 +66,7 @@ async function verifyKey(remember=true){
    if(remember)localStorage.setItem(STORAGE_KEY,key);
    showVerified(data);
    // Notify the injected CyberAuth dylib; native code performs its own server verification before unlocking the host app.
-   try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cyber){window.webkit.messageHandlers.cyber.postMessage({action:'remoteVerified',key:key,expires_at:data.expires_at});}}catch(e){}
+   try{window.location.href='cyberauth://verified?key='+encodeURIComponent(key);}catch(e){}
   }else{
    clearVerifiedKey();
    msg.className='error';msg.textContent=data.message||data.error||'KEY không hợp lệ hoặc đã hết hạn.';
@@ -84,7 +84,7 @@ async function restoreVerifiedKey(){
   if(res.ok&&data.ok){
    showVerified(data);
    // A restored browser key must also unlock the native injected gate.
-   try{if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cyber){window.webkit.messageHandlers.cyber.postMessage({action:'remoteVerified',key:saved,expires_at:data.expires_at});}}catch(e){}
+   try{window.location.href='cyberauth://verified?key='+encodeURIComponent(saved);}catch(e){}
   }
   else{clearVerifiedKey();input.value='';msg.className='error';msg.textContent=(data.message||'KEY không còn hợp lệ.')+'. Vui lòng nhập KEY mới.';}
  }catch(e){msg.className='error';msg.textContent='Không kết nối được máy chủ. Hãy thử xác thực lại.';}
@@ -92,10 +92,8 @@ async function restoreVerifiedKey(){
 }
 btn.addEventListener('click',()=>{
  if(verifiedForEntry){
-  if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cyber){
-   window.webkit.messageHandlers.cyber.postMessage({action:'enterApp'});
-  }else{
-   msg.className='error';msg.textContent='Không tìm thấy CyberAuth. Hãy mở ứng dụng được bảo vệ bằng Cyber.';
+  try{window.location.href='cyberauth://enter-app';}catch(e){
+   msg.className='error';msg.textContent='Không thể gửi lệnh mở ứng dụng Cyber.';
   }
   return;
  }
