@@ -72,7 +72,7 @@ async function verifyKey(remember=true){
    msg.className='error';msg.textContent=data.message||data.error||'KEY không hợp lệ hoặc đã hết hạn.';
   }
  }catch(e){msg.className='error';msg.textContent='Không kết nối được máy chủ. Hãy thử lại.';}
- finally{btn.disabled=false;btn.textContent='Xác thực key';}
+ finally{btn.disabled=false;if(!verifiedForEntry)btn.textContent='Xác thực key';else btn.textContent='Ấn vào app';}
 }
 async function restoreVerifiedKey(){
  const saved=localStorage.getItem(STORAGE_KEY);
@@ -88,7 +88,7 @@ async function restoreVerifiedKey(){
   }
   else{clearVerifiedKey();input.value='';msg.className='error';msg.textContent=(data.message||'KEY không còn hợp lệ.')+'. Vui lòng nhập KEY mới.';}
  }catch(e){msg.className='error';msg.textContent='Không kết nối được máy chủ. Hãy thử xác thực lại.';}
- finally{btn.disabled=false;btn.textContent='Xác thực key';}
+ finally{btn.disabled=false;if(!verifiedForEntry)btn.textContent='Xác thực key';else btn.textContent='Ấn vào app';}
 }
 btn.addEventListener('click',()=>{
  if(verifiedForEntry){
