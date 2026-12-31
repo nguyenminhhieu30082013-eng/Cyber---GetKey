@@ -31,10 +31,14 @@ const API_URL='https://cyber---sever.hk5ypn8wvy-437.workers.dev/api/verify';
 const STORAGE_KEY='cyber.verified.key';
 const input=document.getElementById('key'),msg=document.getElementById('msg'),btn=document.getElementById('btn');
 let expiryTimer=null;
-function clearVerifiedKey(){localStorage.removeItem(STORAGE_KEY);if(expiryTimer)clearTimeout(expiryTimer);expiryTimer=null;}
+let verifiedForEntry=false;
+function clearVerifiedKey(){localStorage.removeItem(STORAGE_KEY);if(expiryTimer)clearTimeout(expiryTimer);expiryTimer=null;verifiedForEntry=false;btn.textContent='Xác thực key';}
 function showVerified(data){
  const expiry=data.expires_at===0?'Vĩnh viễn':'Hết hạn: '+new Date(data.expires_at).toLocaleString('vi-VN');
  msg.className='success';msg.textContent='✓ '+(data.message||'Xác thực KEY thành công')+' · '+expiry;
+ verifiedForEntry=true;
+ btn.disabled=false;
+ btn.textContent='Ấn vào app';
  if(expiryTimer)clearTimeout(expiryTimer);
  if(data.expires_at!==0){
   const remaining=data.expires_at-Date.now();
@@ -86,8 +90,18 @@ async function restoreVerifiedKey(){
  }catch(e){msg.className='error';msg.textContent='Không kết nối được máy chủ. Hãy thử xác thực lại.';}
  finally{btn.disabled=false;btn.textContent='Xác thực key';}
 }
-btn.addEventListener('click',()=>verifyKey(true));
+btn.addEventListener('click',()=>{
+ if(verifiedForEntry){
+  if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.cyber){
+   window.webkit.messageHandlers.cyber.postMessage({action:'enterApp'});
+  }else{
+   msg.className='error';msg.textContent='Không tìm thấy CyberAuth. Hãy mở ứng dụng được bảo vệ bằng Cyber.';
+  }
+  return;
+ }
+ verifyKey(true);
+});
 input.addEventListener('keydown',e=>{if(e.key==='Enter')verifyKey(true);});
-input.addEventListener('input',()=>{msg.textContent='';msg.className='';input.value=input.value.toUpperCase();});
+input.addEventListener('input',()=>{verifiedForEntry=false;btn.textContent='Xác thực key';msg.textContent='';msg.className='';input.value=input.value.toUpperCase();});
 restoreVerifiedKey();
 </script></body></html>
