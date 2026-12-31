@@ -28,18 +28,55 @@ button:active{transform:scale(.96)}button:disabled{opacity:.65;cursor:wait}a{tra
 </div></div>
 <script>
 const API_URL='https://cyber---sever.hk5ypn8wvy-437.workers.dev/api/verify';
+const STORAGE_KEY='cyber.verified.key';
 const input=document.getElementById('key'),msg=document.getElementById('msg'),btn=document.getElementById('btn');
-async function verifyKey(){
+let expiryTimer=null;
+function clearVerifiedKey(){localStorage.removeItem(STORAGE_KEY);if(expiryTimer)clearTimeout(expiryTimer);expiryTimer=null;}
+function showVerified(data){
+ const expiry=data.expires_at===0?'Vĩnh viễn':'Hết hạn: '+new Date(data.expires_at).toLocaleString('vi-VN');
+ msg.className='success';msg.textContent='✓ '+(data.message||'Xác thực KEY thành công')+' · '+expiry;
+ if(expiryTimer)clearTimeout(expiryTimer);
+ if(data.expires_at!==0){
+  const remaining=data.expires_at-Date.now();
+  if(remaining<=0){clearVerifiedKey();input.value='';msg.className='error';msg.textContent='KEY đã hết hạn. Vui lòng nhập KEY mới.';return;}
+  expiryTimer=setTimeout(()=>{clearVerifiedKey();input.value='';msg.className='error';msg.textContent='KEY đã hết hạn. Vui lòng nhập KEY mới.';},remaining);
+ }
+}
+async function checkKeyOnServer(key){
+ const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key})});
+ const data=await res.json();
+ return {res,data};
+}
+async function verifyKey(remember=true){
  const key=input.value.trim().toUpperCase();
  if(!key){msg.className='error';msg.textContent='Vui lòng nhập key trước khi xác thực.';return;}
  btn.disabled=true;btn.textContent='Đang xác thực...';msg.className='';msg.textContent='Đang kiểm tra KEY...';
  try{
-  const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key})});
-  const data=await res.json();
-  if(res.ok&&data.ok){const expiry=data.expires_at===0?'Vĩnh viễn':'Hết hạn: '+new Date(data.expires_at).toLocaleString('vi-VN');msg.className='success';msg.textContent='✓ '+(data.message||'Xác thực KEY thành công')+' · '+expiry;}
-  else{msg.className='error';msg.textContent=data.message||data.error||'KEY không hợp lệ hoặc đã hết hạn.';}
+  const {res,data}=await checkKeyOnServer(key);
+  if(res.ok&&data.ok){
+   if(remember)localStorage.setItem(STORAGE_KEY,key);
+   showVerified(data);
+  }else{
+   clearVerifiedKey();
+   msg.className='error';msg.textContent=data.message||data.error||'KEY không hợp lệ hoặc đã hết hạn.';
+  }
  }catch(e){msg.className='error';msg.textContent='Không kết nối được máy chủ. Hãy thử lại.';}
  finally{btn.disabled=false;btn.textContent='Xác thực key';}
 }
-btn.addEventListener('click',verifyKey);input.addEventListener('keydown',e=>{if(e.key==='Enter')verifyKey();});input.addEventListener('input',()=>{msg.textContent='';msg.className='';input.value=input.value.toUpperCase();});
+async function restoreVerifiedKey(){
+ const saved=localStorage.getItem(STORAGE_KEY);
+ if(!saved)return;
+ input.value=saved;
+ btn.disabled=true;btn.textContent='Đang kiểm tra...';msg.textContent='Đang đồng bộ trạng thái KEY với Cyber - Sever...';
+ try{
+  const {res,data}=await checkKeyOnServer(saved);
+  if(res.ok&&data.ok){showVerified(data);}
+  else{clearVerifiedKey();input.value='';msg.className='error';msg.textContent=(data.message||'KEY không còn hợp lệ.')+'. Vui lòng nhập KEY mới.';}
+ }catch(e){msg.className='error';msg.textContent='Không kết nối được máy chủ. Hãy thử xác thực lại.';}
+ finally{btn.disabled=false;btn.textContent='Xác thực key';}
+}
+btn.addEventListener('click',()=>verifyKey(true));
+input.addEventListener('keydown',e=>{if(e.key==='Enter')verifyKey(true);});
+input.addEventListener('input',()=>{msg.textContent='';msg.className='';input.value=input.value.toUpperCase();});
+restoreVerifiedKey();
 </script></body></html>
