@@ -11,7 +11,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:relative;max-width:420px;margin:auto;text-align:center}
 .ver{display:inline-block;float:left;padding:8px 14px;border:1px solid var(--line);border-radius:20px;font:600 13px ui-monospace,monospace;color:var(--m)}
 .logo{clear:both;position:relative;width:104px;height:104px;margin:0 auto;top:18px}
-.logo img{width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(255,79,216,.58));animation:float 4s ease-in-out infinite}
+.logo img{display:block;box-sizing:border-box;width:100%;height:100%;padding:8px;object-fit:contain;object-position:center;filter:drop-shadow(0 0 22px rgba(255,79,216,.58));animation:float 4s ease-in-out infinite}
 .logo:before{content:"";position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(transparent,var(--g),transparent 30%,transparent 50%,var(--c),transparent 80%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);animation:spin 4s linear infinite}
 h1{font-size:46px;margin-top:38px;letter-spacing:6px;background:linear-gradient(90deg,var(--g),#fff,var(--c),var(--g));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
 .sub{color:var(--m);font-size:14px;margin:4px 0 24px}
